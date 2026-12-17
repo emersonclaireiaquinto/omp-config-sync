@@ -1,0 +1,13 @@
+{
+  "name": "omp-config-sync",
+  "version": "0.1.0",
+  "description": "Sync omp config across machines through a git repo",
+  "type": "module",
+  "license": "MIT",
+  "omp": {
+    "extensions": ["./src/index.ts"]
+  },
+  "scripts": {
+    "test": "bun test"
+  }
+}
