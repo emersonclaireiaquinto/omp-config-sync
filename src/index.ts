@@ -34,6 +34,7 @@ function hhmm(t: number): string {
 
 export default function configSync(pi: ExtensionAPI): void {
   let env: SyncEnv | undefined;
+  let auto: AutoSync | undefined;
   let inFlight: Promise<unknown> | undefined;
   let timer: Timer | undefined; // global host timer handle, as used by pi-coding-agent itself
   let uiCtx: ExtensionContext | undefined;
