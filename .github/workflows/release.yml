@@ -1,0 +1,46 @@
+name: Build and release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+
+      - name: Run tests
+        run: bun test
+
+      - name: Build and package plugin
+        run: |
+          bun build src/index.ts --outdir dist --target bun --packages external
+          bun -e 'const p = await Bun.file("package.json").json(); p.omp.extensions = ["./index.js"]; delete p.scripts; await Bun.write("dist/package.json", JSON.stringify(p, null, 2) + "\n");'
+          cd dist && zip -r ../omp-config-sync.zip .
+
+      - name: Upload release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: omp-config-sync-release
+          path: omp-config-sync.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" omp-config-sync.zip --title "$GITHUB_REF_NAME" --generate-notes
